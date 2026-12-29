@@ -73,16 +73,16 @@ namespace Permission_Practice
                 Connection.Close();
             }
             permission.UserID = permissionID;
-            return permission.UserID > -1;
+            return permission.UserID >-1;
 
         }
         public static List<Permission> GetPermissionUserID(int ID)
         {
-            List<Permission> permissions = new < Permission > ();
-            Permission permission = null;
+            List<Permission> permissions = new List<Permission>();
+            //Permission permission = null;
 
             SqlConnection Connection = new SqlConnection(ConnectionString);
-            string Query = @"select UserID,UserName,PasswordHash,IsActive from Users where UserID=@ID and IsActive=1;";
+            string Query = @"select UserID,ScreenID,CanView,CanAdd,CanEdit,CanDelete from Permissions where UserID=@ID and IsActive=1;";
 
             SqlCommand Command = new SqlCommand(Query, Connection);
             Command.Parameters.AddWithValue("@ID", ID);
@@ -91,19 +91,14 @@ namespace Permission_Practice
             {
                 Connection.Open();
                 SqlDataReader Reader = Command.ExecuteReader();
-                if (Reader.Read())
+                 while(Reader.Read())
                 {
-                    permission = new User();
-                    permission. = (int)Reader["UserID"];
-                    permission.UserName = Reader["UserName"].ToString();
-                    permission.PasswordHash = Reader["BirthDate"].ToString();
-                    permission.IsActive = (bool)Reader["IsActive"];
-
+                    permissions.Add(MapPermission(Reader));
                 }
-
             }
             catch (Exception ex)
             {
+                permissions = null;
                 Console.WriteLine("Error in Return User " + ex.Message);
 
             }
@@ -111,15 +106,26 @@ namespace Permission_Practice
             {
                 Connection.Close();
             }
-            return user;
+            return permissions;
+        }
+        private static Permission MapPermission(SqlDataReader Reader)
+        {
+            Permission permission = new Permission();
+            permission.UserID = (int)Reader["UserID"];
+            permission.ScreenID = (int)Reader["ScreenID"];
+            permission.CanView = (bool)Reader["CanView"];
+            permission.CanAdd = (bool)Reader["CanAdd"];
+            permission.CanEdit = (bool)Reader["CanEdit"];
+            permission.CanDelete = (bool)Reader["CanDelete"];
+            return permission;
         }
         public static List<Permission> GetAllPermissions()
         {
-            User user = null;
-            List<User> users = null;
+            //Permission permission = null;
+            List<Permission> permissions = null;
 
             SqlConnection Connection = new SqlConnection(ConnectionString);
-            string Query = @"select UserID,UserName,PasswordHash,IsActive from Users;";
+            string Query = @"select UserID,ScreenID,CanView,CanAdd,CanEdit,CanDelete from Permissions;";
 
             SqlCommand Command = new SqlCommand(Query, Connection);
             //Command.Parameters.AddWithValue("@ID", ID);
@@ -131,12 +137,7 @@ namespace Permission_Practice
                 while (Reader.Read())
                 {
 
-                    user = new User();
-                    user.UserID = (int)Reader["UserID"];
-                    user.UserName = Reader["UserName"].ToString();
-                    user.PasswordHash = Reader["BirthDate"].ToString();
-                    user.IsActive = (bool)Reader["IsActive"];
-                    users.Add(user);
+                   permissions.Add(MapPermission(Reader));
                 }
 
             }
@@ -149,7 +150,7 @@ namespace Permission_Practice
             {
                 Connection.Close();
             }
-            return users;
+            return permissions;
 
         }
         public bool UpdatePermission(Permission permission)
@@ -157,17 +158,19 @@ namespace Permission_Practice
 
             bool IsFound = false;
             SqlConnection Connection = new SqlConnection(ConnectionString);
-            string UserQuery = @"Update Users set UserName=@UserName,PasswordHash=@PasswordHash,IsActive=@IsActive where UserID=@UserID";
-            SqlCommand PersonCommand = new SqlCommand(UserQuery, Connection);
-            PersonCommand.Parameters.AddWithValue("@UserID", permission.UserID);
-            PersonCommand.Parameters.AddWithValue("@UserName", permission.UserName);
-            PersonCommand.Parameters.AddWithValue("@PasswordHash", permission.PasswordHash);
-            PersonCommand.Parameters.AddWithValue("@IsActive", permission.IsActive);
+            string UserQuery = @"Update Permissions set ScreenID=@ScreenID,CanView=@CanView,CanAdd=@CanAdd,CanEdit=@CanEdit,CanDelete=@CanDelete where UserID=@UserID";
+            SqlCommand Command = new SqlCommand(UserQuery, Connection);
+            Command.Parameters.AddWithValue("@UserID", permission.UserID);
+            Command.Parameters.AddWithValue("@ScreenID", permission.ScreenID);
+            Command.Parameters.AddWithValue("@CanView", permission.CanView);
+            Command.Parameters.AddWithValue("@CanAdd", permission.CanAdd);
+            Command.Parameters.AddWithValue("@CanEdit", permission.CanEdit);
+            Command.Parameters.AddWithValue("@CanDelete", permission.CanDelete);
 
             try
             {
                 Connection.Open();
-                int EffectRow = PersonCommand.ExecuteNonQuery();
+                int EffectRow = Command.ExecuteNonQuery();
 
                 IsFound = EffectRow > 0;
 
@@ -184,14 +187,14 @@ namespace Permission_Practice
             }
             return IsFound;
         }
-        public static bool DeletePermission(int permissionID)
+        public static bool DeletePermission(int UserID)
         {
 
             bool IsFound = false;
             SqlConnection Connection = new SqlConnection(ConnectionString);
-            string UserQuery = @"delete Users where UserID=@ID";
+            string UserQuery = @"delete Permissions where UserID=@UserID";
             SqlCommand UserCommand = new SqlCommand(UserQuery, Connection);
-            UserCommand.Parameters.AddWithValue("@PersonID", permissionID);
+            UserCommand.Parameters.AddWithValue("@UserID", UserID);
 
             try
             {
@@ -204,7 +207,7 @@ namespace Permission_Practice
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error in deleting user " + ex.Message);
+                Console.WriteLine("Error in deleting Permission " + ex.Message);
                 IsFound = false;
             }
             finally
