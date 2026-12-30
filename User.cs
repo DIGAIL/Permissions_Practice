@@ -60,35 +60,75 @@ namespace Permission_Practice
             return user.UserID > -1;
 
         }
-        public static User GetUserByID(int ID)
+        private static User MapUser(SqlDataReader Reader)
+        {
+            User user = new User();
+            user.UserID = (int)Reader["UserID"];
+            user.UserName = Reader["UserName"].ToString();
+            user.PasswordHash = Reader["PasswordHash"].ToString();
+            user.IsActive = (bool)Reader["IsActive"];
+            return user;
+        }
+        public static User GetUserByUser(string User)
         {
 
             User user = null;
 
             SqlConnection Connection = new SqlConnection(ConnectionString);
-            string Query = @"select UserID,UserName,PasswordHash,IsActive from Users where UserID=@ID and IsActive=1;";
+            string Query = @"select UserID,UserName,PasswordHash,IsActive from Users where UserName like @UserName and IsActive=1;";
 
             SqlCommand Command = new SqlCommand(Query, Connection);
-            Command.Parameters.AddWithValue("@ID", ID);
+            Command.Parameters.AddWithValue("@UserName", User);
 
             try
             {
                 Connection.Open();
                 SqlDataReader Reader = Command.ExecuteReader();
-                if (Reader.Read())
+                if(Reader.Read())
                 {
-                    user = new User();
-                    user.UserID = (int)Reader["UserID"];
-                    user.UserName = Reader["UserName"].ToString();
-                    user.PasswordHash = Reader["BirthDate"].ToString();
-                    user.IsActive = (bool)Reader["IsActive"];
+                    user = MapUser(Reader);
                     
                 }
 
             }
             catch (Exception ex)
             {
+                user = null;
                 Console.WriteLine("Error in Return User " + ex.Message);
+
+            }
+            finally
+            {
+                Connection.Close();
+            }
+            return user;
+        }
+        public static User GetUserByID(int UserID)
+        {
+
+            User user = null;
+
+            SqlConnection Connection = new SqlConnection(ConnectionString);
+            string Query = @"select UserID,UserName,PasswordHash,IsActive from Users where UserID = @UserID;";
+
+            SqlCommand Command = new SqlCommand(Query, Connection);
+            Command.Parameters.AddWithValue("@UserID", UserID);
+
+            try
+            {
+                Connection.Open();
+                SqlDataReader Reader = Command.ExecuteReader();
+                if(Reader.Read())
+                {
+                    user = MapUser(Reader);
+
+                }
+
+            }
+            catch (Exception ex)
+            {
+                user = null;
+                Console.WriteLine("Error in Return User-- " + ex.Message);
 
             }
             finally
@@ -99,8 +139,8 @@ namespace Permission_Practice
         }
         public static List<User> GetAllUser()
         {
-            User user = null;
-            List<User> users = null;
+            //   User user = null;
+            List<User> users = new List<User>();
 
             SqlConnection Connection = new SqlConnection(ConnectionString);
             string Query = @"select UserID,UserName,PasswordHash,IsActive from Users;";
@@ -112,21 +152,16 @@ namespace Permission_Practice
             {
                 Connection.Open();
                 SqlDataReader Reader = Command.ExecuteReader();
-                while (Reader.Read())
+                while(Reader.Read())
                 {
-
-                    user = new User();
-                    user.UserID = (int)Reader["UserID"];
-                    user.UserName = Reader["UserName"].ToString();
-                    user.PasswordHash = Reader["BirthDate"].ToString();
-                    user.IsActive = (bool)Reader["IsActive"];
-                    users.Add(user);
+                    users.Add(MapUser(Reader));
                 }
 
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Error in Adding New Person " + ex.Message);
+                users = null;
+                Console.WriteLine("Error in Listing New Users " + ex.Message);
 
             }
             finally
@@ -138,6 +173,7 @@ namespace Permission_Practice
         }
         public bool UpdateUser(User user)
         {
+
 
             bool IsFound = false;
             SqlConnection Connection = new SqlConnection(ConnectionString);
@@ -160,7 +196,7 @@ namespace Permission_Practice
             catch (Exception ex)
             {
                 IsFound = false;
-                Console.WriteLine("Error in Update person " + ex.Message);
+                Console.WriteLine("Error in Update User " + ex.Message);
             }
             finally
             {
@@ -168,14 +204,14 @@ namespace Permission_Practice
             }
             return IsFound;
         }
-        public static bool DeletePerson(int PersonID)
+        public static bool DeleteUser(int UserID)
         {
 
             bool IsFound = false;
             SqlConnection Connection = new SqlConnection(ConnectionString);
-            string UserQuery = @"delete Users where UserID=@ID";
+            string UserQuery = @"delete Users where UserID=@UserID";
             SqlCommand UserCommand = new SqlCommand(UserQuery, Connection);
-            UserCommand.Parameters.AddWithValue("@PersonID", PersonID);
+            UserCommand.Parameters.AddWithValue("@UserID", UserID);
 
             try
             {
@@ -197,9 +233,9 @@ namespace Permission_Practice
             }
             return IsFound;
         }
-        private bool Save()
+        public bool Save()
         {
-            return UserID == 0 ? InsertUser(this) : UpdateUser(this);
+            return UserID == -1 ? InsertUser(this) : UpdateUser(this);
         }
 
 
