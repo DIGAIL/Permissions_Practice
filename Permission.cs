@@ -12,8 +12,8 @@ namespace Permission_Practice
     {
 
         public static string ConnectionString = @"server=DESKTOP-PP12F45\SQLEXPRESS;database=DB_Permissions_Practice;user id=sa;password=116767;";
-        public enum _enMode { AddNew = 0, Update = 1 }
-        private _enMode Mode;
+        //public enum _enMode { AddNew = 0, Update = 1 }
+       // private _enMode Mode;
         public int UserID { get; set; }
         public int ScreenID { get; set; }
         public bool CanView { get; set; }
